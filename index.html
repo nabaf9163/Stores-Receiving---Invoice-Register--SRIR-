@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Stores Receiving & Invoice Register - Offline-first digital records management">
+    <meta name="theme-color" content="#1a1b2e">
+    <title>SRIR - Stores Receiving & Invoice Register</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/svg+xml"
+        href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📦</text></svg>">
+</head>
+
+<body>
+    <div class="app">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-brand">
+                <span class="header-icon">📦</span>
+                <h1>SRIR</h1>
+                <span class="header-subtitle">Stores Receiving & Invoice Register</span>
+            </div>
+            <div class="header-actions">
+                <button id="theme-toggle" class="btn-icon" title="Toggle theme">
+                    <span class="icon-light">☀️</span>
+                    <span class="icon-dark">🌙</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Navigation -->
+        <nav class="nav">
+            <button class="nav-item active" data-tab="dashboard">
+                <span class="nav-icon">📊</span>
+                <span class="nav-label">Dashboard</span>
+            </button>
+            <button class="nav-item" data-tab="new-entry">
+                <span class="nav-icon">📝</span>
+                <span class="nav-label">New Entry</span>
+            </button>
+            <button class="nav-item" data-tab="register">
+                <span class="nav-icon">📋</span>
+                <span class="nav-label">Register</span>
+            </button>
+            <button class="nav-item" data-tab="settings">
+                <span class="nav-icon">⚙️</span>
+                <span class="nav-label">Settings</span>
+            </button>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main">
+            <!-- Dashboard Tab -->
+            <section id="tab-dashboard" class="tab-content active">
+                <div class="dashboard">
+                    <h2 class="section-title">Overview</h2>
+
+                    <!-- Stats Cards -->
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon">📄</div>
+                            <div class="stat-info">
+                                <span class="stat-value" id="stat-total-sras">0</span>
+                                <span class="stat-label">Total SRAs</span>
+                            </div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">💰</div>
+                            <div class="stat-info">
+                                <span class="stat-value" id="stat-total-invoices">0</span>
+                                <span class="stat-label">Total Invoices</span>
+                            </div>
+                        </div>
+                        <div class="stat-card pending">
+                            <div class="stat-icon">⏳</div>
+                            <div class="stat-info">
+                                <span class="stat-value" id="stat-pending">0</span>
+                                <span class="stat-label">Pending</span>
+                            </div>
+                        </div>
+                        <div class="stat-card partial">
+                            <div class="stat-icon">📦</div>
+                            <div class="stat-info">
+                                <span class="stat-value" id="stat-partial">0</span>
+                                <span class="stat-label">Partial Deliveries</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Activity -->
+                    <div class="dashboard-section">
+                        <h3 class="subsection-title">Recent Activity</h3>
+                        <div id="recent-activity" class="activity-list">
+                            <p class="empty-state">No recent activity. Start by adding an SRA!</p>
+                        </div>
+                    </div>
+
+                    <!-- Quick Stats by Programme -->
+                    <div class="dashboard-section">
+                        <h3 class="subsection-title">By Programme</h3>
+                        <div id="programme-stats" class="programme-chart">
+                            <p class="empty-state">No data yet. Add programmes in Settings.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- New Entry Tab -->
+            <section id="tab-new-entry" class="tab-content">
+                <div class="new-entry">
+                    <h2 class="section-title">New Entry</h2>
+
+                    <!-- Entry Type Selector -->
+                    <div class="entry-type-selector">
+                        <button class="entry-type-btn active" data-type="sra">
+                            <span class="entry-type-icon">📄</span>
+                            <span>Record SRA</span>
+                        </button>
+                        <button class="entry-type-btn" data-type="invoice">
+                            <span class="entry-type-icon">💰</span>
+                            <span>Record Invoice</span>
+                        </button>
+                        <button class="entry-type-btn" data-type="import">
+                            <span class="entry-type-icon">📲</span>
+                            <span>Import Report</span>
+                        </button>
+                    </div>
+
+                    <!-- SRA Form -->
+                    <form id="sra-form" class="entry-form active">
+                        <div class="form-group">
+                            <label for="sra-date">Date Received <span class="required">*</span></label>
+                            <input type="date" id="sra-date" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="sra-supplier">Supplier <span class="required">*</span></label>
+                            <select id="sra-supplier" required>
+                                <option value="">Select supplier...</option>
+                            </select>
+                            <button type="button" class="btn-link add-new-btn" data-add="supplier">+ Add new
+                                supplier</button>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="sra-po">PO Number</label>
+                            <input type="text" id="sra-po" placeholder="e.g., PO-2026-001">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="sra-programme">Programme <span class="required">*</span></label>
+                            <select id="sra-programme" required>
+                                <option value="">Select programme...</option>
+                            </select>
+                            <button type="button" class="btn-link add-new-btn" data-add="programme">+ Add new
+                                programme</button>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="sra-expected-date">Expected Delivery Date</label>
+                            <input type="date" id="sra-expected-date">
+                        </div>
+
+                        <div class="form-group">
+                            <label class="toggle-label">
+                                <input type="checkbox" id="sra-cold-chain">
+                                <span class="toggle-switch"></span>
+                                <span>Cold Chain Required</span>
+                            </label>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="sra-document">SRA Document</label>
+                            <div class="file-upload">
+                                <input type="file" id="sra-document" accept="image/*,.pdf">
+                                <div class="file-upload-placeholder">
+                                    <span class="file-icon">📎</span>
+                                    <span>Click or drag to upload (Image/PDF)</span>
+                                </div>
+                                <div class="file-preview" id="sra-doc-preview"></div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="sra-notes">Notes</label>
+                            <textarea id="sra-notes" rows="3" placeholder="Any additional notes..."></textarea>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="reset" class="btn btn-secondary">Clear</button>
+                            <button type="submit" class="btn btn-primary">Save SRA</button>
+                        </div>
+                    </form>
+
+                    <!-- Invoice Form -->
+                    <form id="invoice-form" class="entry-form">
+                        <div class="form-group">
+                            <label for="invoice-sra">Linked SRA <span class="required">*</span></label>
+                            <select id="invoice-sra" required>
+                                <option value="">Select SRA...</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="invoice-number">Invoice Number <span class="required">*</span></label>
+                            <input type="text" id="invoice-number" required placeholder="e.g., INV-12345">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="invoice-date">Invoice Date <span class="required">*</span></label>
+                            <input type="date" id="invoice-date" required>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="invoice-amount">Amount <span class="required">*</span></label>
+                                <input type="number" id="invoice-amount" required step="0.01" min="0"
+                                    placeholder="0.00">
+                            </div>
+                            <div class="form-group">
+                                <label for="invoice-currency">Currency <span class="required">*</span></label>
+                                <select id="invoice-currency" required>
+                                    <option value="">Select...</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="invoice-status">Status <span class="required">*</span></label>
+                            <select id="invoice-status" required>
+                                <option value="pending">Pending</option>
+                                <option value="partial">Partial Delivery</option>
+                                <option value="received">Received</option>
+                                <option value="discrepancy">Discrepancy</option>
+                            </select>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="invoice-qty-expected">Qty Expected</label>
+                                <input type="number" id="invoice-qty-expected" min="0" placeholder="0">
+                            </div>
+                            <div class="form-group">
+                                <label for="invoice-qty-received">Qty Received</label>
+                                <input type="number" id="invoice-qty-received" min="0" placeholder="0">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="invoice-document">Invoice Document</label>
+                            <div class="file-upload">
+                                <input type="file" id="invoice-document" accept="image/*,.pdf">
+                                <div class="file-upload-placeholder">
+                                    <span class="file-icon">📎</span>
+                                    <span>Click or drag to upload (Image/PDF)</span>
+                                </div>
+                                <div class="file-preview" id="invoice-doc-preview"></div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="invoice-notes">Delivery Notes</label>
+                            <textarea id="invoice-notes" rows="3" placeholder="Notes about this delivery..."></textarea>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="reset" class="btn btn-secondary">Clear</button>
+                            <button type="submit" class="btn btn-primary">Save Invoice</button>
+                        </div>
+                    </form>
+
+                    <!-- Import Report Form -->
+                    <div id="import-form" class="entry-form">
+                        <div class="import-instructions">
+                            <h3>📲 Import from Receiving Report</h3>
+                            <p>Paste the WhatsApp/Email message from your receiving officer below. The data will be
+                                automatically extracted.</p>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="import-text">Paste Report Here <span class="required">*</span></label>
+                            <textarea id="import-text" rows="10" placeholder="Paste the receiving report message here...
+
+Example:
+📦 *COMMODITY RECEIVING REPORT*
+━━━━━━━━━━━━━━━━━━━━━━
+📋 *Ref:* RCV-20260111-123
+📅 *Date:* 2026-01-11 at 14:30
+..."></textarea>
+                        </div>
+
+                        <button type="button" class="btn btn-secondary" id="parse-report-btn"
+                            style="margin-bottom: 16px;">
+                            🔍 Parse Report
+                        </button>
+
+                        <!-- Parsed Preview -->
+                        <div id="parsed-preview" class="parsed-preview" style="display: none;">
+                            <h4>📋 Parsed Data (Review & Edit)</h4>
+                            <div class="parsed-grid">
+                                <div class="form-group">
+                                    <label>Date Received</label>
+                                    <input type="date" id="parsed-date">
+                                </div>
+                                <div class="form-group">
+                                    <label>Supplier</label>
+                                    <input type="text" id="parsed-supplier">
+                                </div>
+                                <div class="form-group">
+                                    <label>SRA/Waybill Number</label>
+                                    <input type="text" id="parsed-sra">
+                                </div>
+                                <div class="form-group">
+                                    <label>PO Number</label>
+                                    <input type="text" id="parsed-po">
+                                </div>
+                                <div class="form-group">
+                                    <label>Programme</label>
+                                    <input type="text" id="parsed-programme">
+                                </div>
+                                <div class="form-group">
+                                    <label>Cold Chain</label>
+                                    <select id="parsed-coldchain">
+                                        <option value="false">No</option>
+                                        <option value="true">Yes</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label>Qty Expected</label>
+                                    <input type="number" id="parsed-qty-expected">
+                                </div>
+                                <div class="form-group">
+                                    <label>Qty Received</label>
+                                    <input type="number" id="parsed-qty-received">
+                                </div>
+                                <div class="form-group">
+                                    <label>Status</label>
+                                    <select id="parsed-status">
+                                        <option value="pending">Pending</option>
+                                        <option value="partial">Partial Delivery</option>
+                                        <option value="received">Received</option>
+                                        <option value="discrepancy">Discrepancy</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label>Officer Name</label>
+                                    <input type="text" id="parsed-officer">
+                                </div>
+                                <div class="form-group" style="grid-column: 1 / -1;">
+                                    <label>Notes</label>
+                                    <textarea id="parsed-notes" rows="2"></textarea>
+                                </div>
+                            </div>
+
+                            <div class="form-actions">
+                                <button type="button" class="btn btn-secondary" id="clear-import-btn">Clear</button>
+                                <button type="button" class="btn btn-primary" id="save-import-btn">Save as SRA</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Register Tab -->
+            <section id="tab-register" class="tab-content">
+                <div class="register">
+                    <h2 class="section-title">Master Register</h2>
+
+                    <!-- Search & Filters -->
+                    <div class="register-controls">
+                        <div class="search-box">
+                            <span class="search-icon">🔍</span>
+                            <input type="text" id="register-search" placeholder="Search by supplier, PO, invoice...">
+                        </div>
+                        <div class="filter-group">
+                            <select id="filter-type">
+                                <option value="all">All Types</option>
+                                <option value="sra">SRAs Only</option>
+                                <option value="invoice">Invoices Only</option>
+                            </select>
+                            <select id="filter-status">
+                                <option value="all">All Status</option>
+                                <option value="pending">Pending</option>
+                                <option value="partial">Partial</option>
+                                <option value="received">Received</option>
+                                <option value="discrepancy">Discrepancy</option>
+                            </select>
+                            <select id="filter-programme">
+                                <option value="all">All Programmes</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Register Table -->
+                    <div class="register-table-wrapper">
+                        <table class="register-table">
+                            <thead>
+                                <tr>
+                                    <th data-sort="id">Ref ID</th>
+                                    <th data-sort="type">Type</th>
+                                    <th data-sort="date">Date</th>
+                                    <th data-sort="supplier">Supplier</th>
+                                    <th data-sort="programme">Programme</th>
+                                    <th data-sort="status">Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="register-body">
+                                <tr class="empty-row">
+                                    <td colspan="7">
+                                        <p class="empty-state">No records yet. Start by adding an SRA!</p>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Settings Tab -->
+            <section id="tab-settings" class="tab-content">
+                <div class="settings">
+                    <h2 class="section-title">Settings</h2>
+
+                    <!-- Manage Suppliers -->
+                    <div class="settings-section">
+                        <h3 class="subsection-title">Suppliers</h3>
+                        <div class="settings-list" id="suppliers-list"></div>
+                        <div class="settings-add">
+                            <input type="text" id="new-supplier" placeholder="Add new supplier...">
+                            <button class="btn btn-primary" id="add-supplier-btn">Add</button>
+                        </div>
+                    </div>
+
+                    <!-- Manage Programmes -->
+                    <div class="settings-section">
+                        <h3 class="subsection-title">Programmes</h3>
+                        <div class="settings-list" id="programmes-list"></div>
+                        <div class="settings-add">
+                            <input type="text" id="new-programme" placeholder="Add new programme...">
+                            <button class="btn btn-primary" id="add-programme-btn">Add</button>
+                        </div>
+                    </div>
+
+                    <!-- Manage Currencies -->
+                    <div class="settings-section">
+                        <h3 class="subsection-title">Currencies</h3>
+                        <div class="settings-list" id="currencies-list"></div>
+                        <div class="settings-add">
+                            <input type="text" id="new-currency" placeholder="Add currency (e.g., USD, GHS)...">
+                            <button class="btn btn-primary" id="add-currency-btn">Add</button>
+                        </div>
+                    </div>
+
+                    <!-- Data Management -->
+                    <div class="settings-section">
+                        <h3 class="subsection-title">Data Management</h3>
+                        <div class="data-actions">
+                            <button class="btn btn-secondary" id="export-json-btn">
+                                <span>💾</span> Export Backup (JSON)
+                            </button>
+                            <button class="btn btn-secondary" id="export-csv-btn">
+                                <span>📊</span> Export to CSV
+                            </button>
+                            <label class="btn btn-secondary">
+                                <span>📥</span> Import Backup
+                                <input type="file" id="import-json" accept=".json" hidden>
+                            </label>
+                            <label class="btn btn-secondary">
+                                <span>📋</span> Import from Google Sheet
+                                <input type="file" id="import-csv" accept=".csv" hidden>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- About -->
+                    <div class="settings-section">
+                        <h3 class="subsection-title">About</h3>
+                        <div class="about-content">
+                            <p class="about-text">
+                                <strong>SRIR v1.0.0</strong><br>
+                                Stores Receiving & Invoice Register<br>
+                                <em>Offline-first digital records management</em>
+                            </p>
+                            <div class="about-features">
+                                <p><strong>Key Features:</strong></p>
+                                <ul>
+                                    <li>📱 Works offline - no internet required</li>
+                                    <li>📄 SRA and Invoice management</li>
+                                    <li>📦 Partial delivery tracking</li>
+                                    <li>🔍 Search and filter records</li>
+                                    <li>📲 Mobile receiving form integration</li>
+                                    <li>💾 JSON/CSV data export</li>
+                                </ul>
+                            </div>
+                            <p class="about-text"
+                                style="margin-top: 12px; font-size: 0.85rem; color: var(--color-text-muted);">
+                                Data is stored locally on this device.<br>
+                                Remember to backup regularly!
+                            </p>
+                            <p class="about-text" style="margin-top: 12px;">
+                                <strong>Support:</strong><br>
+                                <a href="https://nabaf-medinfo-ltd.com" target="_blank"
+                                    style="color: var(--color-primary);">nabaf-medinfo-ltd.com</a>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Detail Modal -->
+        <div id="detail-modal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 id="modal-title">Record Details</h3>
+                    <button class="modal-close" id="modal-close">&times;</button>
+                </div>
+                <div class="modal-body" id="modal-body"></div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" id="modal-print">🖨️ Print</button>
+                    <button class="btn btn-danger" id="modal-delete">🗑️ Delete</button>
+                    <button class="btn btn-primary" id="modal-edit">✏️ Edit</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Add Modal -->
+        <div id="quick-add-modal" class="modal">
+            <div class="modal-content modal-sm">
+                <div class="modal-header">
+                    <h3 id="quick-add-title">Add New</h3>
+                    <button class="modal-close" id="quick-add-close">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <input type="text" id="quick-add-input" placeholder="Enter name...">
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" id="quick-add-cancel">Cancel</button>
+                    <button class="btn btn-primary" id="quick-add-save">Save</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Toast Notifications -->
+        <div id="toast-container" class="toast-container"></div>
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+        // Register Service Worker for offline support
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js')
+                    .then(registration => {
+                        console.log('Service Worker registered:', registration.scope);
+                    })
+                    .catch(error => {
+                        console.log('Service Worker registration failed:', error);
+                    });
+            });
+        }
+    </script>
+</body>
+
+</html>

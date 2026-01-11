@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Commodity Receiving Form</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --success: #10b981;
+            --danger: #ef4444;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --text: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .form-card {
+            background: var(--card);
+            border-radius: 16px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            overflow: hidden;
+        }
+
+        .form-header {
+            background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+            color: white;
+            padding: 24px;
+            text-align: center;
+        }
+
+        .form-header h1 {
+            font-size: 1.5rem;
+            margin-bottom: 8px;
+        }
+
+        .form-header p {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .form-body {
+            padding: 24px;
+        }
+
+        .form-section {
+            margin-bottom: 24px;
+        }
+
+        .section-title {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--primary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 16px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid var(--border);
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        label {
+            display: block;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: var(--text);
+            margin-bottom: 6px;
+        }
+
+        .required::after {
+            content: ' *';
+            color: var(--danger);
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            padding: 12px 14px;
+            font-size: 1rem;
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            background: var(--bg);
+            color: var(--text);
+            transition: all 0.2s;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: white;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px;
+            background: #fef3c7;
+            border-radius: 10px;
+            border: 2px solid #fcd34d;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            accent-color: var(--primary);
+        }
+
+        .checkbox-group label {
+            margin: 0;
+            font-weight: 500;
+        }
+
+        .file-upload {
+            position: relative;
+            border: 2px dashed var(--border);
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            background: var(--bg);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .file-upload:hover {
+            border-color: var(--primary);
+            background: #eff6ff;
+        }
+
+        .file-upload input {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        .file-upload-icon {
+            font-size: 2rem;
+            margin-bottom: 8px;
+        }
+
+        .file-upload-text {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .preview-container {
+            margin-top: 12px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .preview-item {
+            width: 80px;
+            height: 80px;
+            border-radius: 8px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .preview-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .preview-remove {
+            position: absolute;
+            top: 4px;
+            right: 4px;
+            width: 20px;
+            height: 20px;
+            background: var(--danger);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .status-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .status-option {
+            position: relative;
+        }
+
+        .status-option input {
+            position: absolute;
+            opacity: 0;
+        }
+
+        .status-option label {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px;
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+
+        .status-option input:checked+label {
+            border-color: var(--primary);
+            background: #eff6ff;
+            color: var(--primary);
+        }
+
+        .status-option.received input:checked+label {
+            border-color: var(--success);
+            background: #d1fae5;
+            color: #059669;
+        }
+
+        .status-option.partial input:checked+label {
+            border-color: #f59e0b;
+            background: #fef3c7;
+            color: #d97706;
+        }
+
+        .status-option.discrepancy input:checked+label {
+            border-color: var(--danger);
+            background: #fee2e2;
+            color: var(--danger);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 16px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, #1d4ed8 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(37, 99, 235, 0.3);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .success-message {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .success-message.show {
+            display: block;
+        }
+
+        .success-icon {
+            font-size: 4rem;
+            margin-bottom: 16px;
+        }
+
+        .success-message h2 {
+            color: var(--success);
+            margin-bottom: 8px;
+        }
+
+        .success-message p {
+            color: var(--text-muted);
+        }
+
+        .form-content.hidden {
+            display: none;
+        }
+
+        .ref-number {
+            background: #1e3a8a;
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            margin-top: 8px;
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 10px;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .status-options {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .send-options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 16px;
+        }
+
+        .btn-whatsapp {
+            background: linear-gradient(135deg, #25D366 0%, #128C7E 100%);
+            color: white;
+        }
+
+        .btn-whatsapp:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(37, 211, 102, 0.3);
+        }
+
+        .btn-email {
+            background: linear-gradient(135deg, #EA4335 0%, #C5221F 100%);
+            color: white;
+        }
+
+        .btn-email:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(234, 67, 53, 0.3);
+        }
+
+        .btn-copy {
+            background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+            color: white;
+        }
+
+        .btn-copy:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(99, 102, 241, 0.3);
+        }
+
+        .btn-secondary {
+            background: var(--bg);
+            color: var(--text);
+            border: 2px solid var(--border);
+        }
+
+        .send-label {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            text-align: center;
+            margin-top: 8px;
+        }
+
+        .copy-success {
+            color: var(--success);
+            font-weight: 600;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="form-card">
+            <div class="form-header">
+                <h1>📦 Commodity Receiving Form</h1>
+                <p>Complete this form upon receiving goods at the store</p>
+                <div class="ref-number" id="ref-display">Loading...</div>
+            </div>
+
+            <div class="form-body">
+                <!-- Success Message -->
+                <div class="success-message" id="success-message">
+                    <div class="success-icon">✅</div>
+                    <h2>Record Saved!</h2>
+                    <p>Reference: <strong id="success-ref"></strong></p>
+
+                    <p class="send-label">📤 Send this record to the Stores Manager:</p>
+
+                    <div class="send-options">
+                        <button class="btn btn-whatsapp" onclick="sendViaWhatsApp()">
+                            💬 Send via WhatsApp
+                        </button>
+                        <button class="btn btn-email" onclick="sendViaEmail()">
+                            📧 Send via Email
+                        </button>
+                        <button class="btn btn-copy" onclick="copyToClipboard()">
+                            📋 Copy to Clipboard
+                        </button>
+                    </div>
+
+                    <p id="copy-feedback" style="margin-top: 12px;"></p>
+
+                    <br>
+                    <button class="btn btn-secondary" onclick="resetForm()">Submit Another Record</button>
+                </div>
+
+                <!-- Form Content -->
+                <form id="receiving-form" class="form-content">
+                    <!-- Delivery Information -->
+                    <div class="form-section">
+                        <h3 class="section-title">📋 Delivery Information</h3>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="required">Date Received</label>
+                                <input type="date" id="date-received" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="required">Time Received</label>
+                                <input type="time" id="time-received" required>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="required">Supplier Name</label>
+                            <input type="text" id="supplier" required placeholder="Enter supplier name">
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>SRA/Waybill Number</label>
+                                <input type="text" id="sra-number" placeholder="e.g., SRA-2026-001">
+                            </div>
+                            <div class="form-group">
+                                <label>PO Number</label>
+                                <input type="text" id="po-number" placeholder="e.g., PO-12345">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="required">Programme</label>
+                            <input type="text" id="programme" required placeholder="e.g., ARV, TB, Malaria">
+                        </div>
+
+                        <div class="form-group checkbox-group">
+                            <input type="checkbox" id="cold-chain">
+                            <label for="cold-chain">❄️ Cold Chain Item (Requires temperature monitoring)</label>
+                        </div>
+                    </div>
+
+                    <!-- Quantity Verification -->
+                    <div class="form-section">
+                        <h3 class="section-title">📊 Quantity Verification</h3>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="required">Qty Expected (per SRA)</label>
+                                <input type="number" id="qty-expected" required min="0" placeholder="0">
+                            </div>
+                            <div class="form-group">
+                                <label class="required">Qty Received (Actual)</label>
+                                <input type="number" id="qty-received" required min="0" placeholder="0">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="required">Receiving Status</label>
+                            <div class="status-options">
+                                <div class="status-option received">
+                                    <input type="radio" name="status" id="status-received" value="received">
+                                    <label for="status-received">✅ Full Receipt</label>
+                                </div>
+                                <div class="status-option partial">
+                                    <input type="radio" name="status" id="status-partial" value="partial">
+                                    <label for="status-partial">📦 Partial Delivery</label>
+                                </div>
+                                <div class="status-option discrepancy">
+                                    <input type="radio" name="status" id="status-discrepancy" value="discrepancy">
+                                    <label for="status-discrepancy">⚠️ Discrepancy</label>
+                                </div>
+                                <div class="status-option">
+                                    <input type="radio" name="status" id="status-pending" value="pending" checked>
+                                    <label for="status-pending">⏳ Pending Check</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Documentation -->
+                    <div class="form-section">
+                        <h3 class="section-title">📸 Documentation</h3>
+
+                        <div class="form-group">
+                            <label>Photo of Delivery/Documents</label>
+                            <div class="file-upload">
+                                <input type="file" id="photos" accept="image/*" multiple capture="environment">
+                                <div class="file-upload-icon">📷</div>
+                                <div class="file-upload-text">Tap to take photo or upload</div>
+                            </div>
+                            <div class="preview-container" id="photo-preview"></div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Notes / Observations</label>
+                            <textarea id="notes"
+                                placeholder="Any observations, damages, discrepancies, or special notes..."></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Receiving Officer -->
+                    <div class="form-section">
+                        <h3 class="section-title">👤 Receiving Officer</h3>
+
+                        <div class="form-group">
+                            <label class="required">Officer Name</label>
+                            <input type="text" id="officer-name" required placeholder="Enter your name">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Phone Number</label>
+                            <input type="tel" id="officer-phone" placeholder="For follow-up if needed">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">
+                        ✓ Submit Receiving Record
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <p style="text-align: center; color: white; margin-top: 16px; font-size: 0.85rem; opacity: 0.8;">
+            SRIR - Stores Receiving & Invoice Register
+        </p>
+    </div>
+
+    <script>
+        // Generate reference number
+        function generateRefNumber() {
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const day = String(now.getDate()).padStart(2, '0');
+            const random = Math.floor(Math.random() * 1000).toString().padStart(3, '0');
+            return `RCV-${year}${month}${day}-${random}`;
+        }
+
+        // Set today's date and current time
+        function setDefaultDateTime() {
+            const now = new Date();
+            document.getElementById('date-received').value = now.toISOString().split('T')[0];
+            document.getElementById('time-received').value = now.toTimeString().slice(0, 5);
+        }
+
+        // Photo preview
+        const photoInput = document.getElementById('photos');
+        const photoPreview = document.getElementById('photo-preview');
+        let uploadedPhotos = [];
+
+        photoInput.addEventListener('change', (e) => {
+            const files = Array.from(e.target.files);
+
+            files.forEach(file => {
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    uploadedPhotos.push({
+                        name: file.name,
+                        data: event.target.result
+                    });
+                    renderPreviews();
+                };
+                reader.readAsDataURL(file);
+            });
+        });
+
+        function renderPreviews() {
+            photoPreview.innerHTML = uploadedPhotos.map((photo, index) => `
+                <div class="preview-item">
+                    <img src="${photo.data}" alt="Photo ${index + 1}">
+                    <button type="button" class="preview-remove" onclick="removePhoto(${index})">×</button>
+                </div>
+            `).join('');
+        }
+
+        function removePhoto(index) {
+            uploadedPhotos.splice(index, 1);
+            renderPreviews();
+        }
+
+        // Form submission
+        const form = document.getElementById('receiving-form');
+        const refNumber = generateRefNumber();
+        document.getElementById('ref-display').textContent = refNumber;
+
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            const data = {
+                refNumber: refNumber,
+                dateReceived: document.getElementById('date-received').value,
+                timeReceived: document.getElementById('time-received').value,
+                supplier: document.getElementById('supplier').value,
+                sraNumber: document.getElementById('sra-number').value,
+                poNumber: document.getElementById('po-number').value,
+                programme: document.getElementById('programme').value,
+                coldChain: document.getElementById('cold-chain').checked,
+                qtyExpected: parseInt(document.getElementById('qty-expected').value),
+                qtyReceived: parseInt(document.getElementById('qty-received').value),
+                status: document.querySelector('input[name="status"]:checked').value,
+                notes: document.getElementById('notes').value,
+                officerName: document.getElementById('officer-name').value,
+                officerPhone: document.getElementById('officer-phone').value,
+                photos: uploadedPhotos,
+                submittedAt: new Date().toISOString()
+            };
+
+            // Save to localStorage for later retrieval
+            const existingRecords = JSON.parse(localStorage.getItem('srir-receiving-records') || '[]');
+            existingRecords.push(data);
+            localStorage.setItem('srir-receiving-records', JSON.stringify(existingRecords));
+
+            // Store for send functions
+            lastSubmittedData = data;
+
+            // Show success
+            document.getElementById('success-ref').textContent = refNumber;
+            document.getElementById('success-message').classList.add('show');
+            form.classList.add('hidden');
+
+            console.log('Receiving record saved:', data);
+        });
+
+        function resetForm() {
+            form.reset();
+            uploadedPhotos = [];
+            photoPreview.innerHTML = '';
+            document.getElementById('success-message').classList.remove('show');
+            form.classList.remove('hidden');
+
+            // Generate new ref number
+            const newRef = generateRefNumber();
+            document.getElementById('ref-display').textContent = newRef;
+
+            setDefaultDateTime();
+        }
+
+        // Store the last submitted data
+        let lastSubmittedData = null;
+
+        // Generate formatted message for sharing
+        function generateMessage() {
+            if (!lastSubmittedData) return '';
+
+            const d = lastSubmittedData;
+            const statusEmoji = {
+                'received': '✅ Full Receipt',
+                'partial': '📦 Partial Delivery',
+                'discrepancy': '⚠️ Discrepancy',
+                'pending': '⏳ Pending Check'
+            };
+
+            return `📦 *COMMODITY RECEIVING REPORT*
+━━━━━━━━━━━━━━━━━━━━━━
+📋 *Ref:* ${d.refNumber}
+📅 *Date:* ${d.dateReceived} at ${d.timeReceived}
+
+🏢 *Supplier:* ${d.supplier}
+📄 *SRA/Waybill:* ${d.sraNumber || 'N/A'}
+📝 *PO Number:* ${d.poNumber || 'N/A'}
+🏥 *Programme:* ${d.programme}
+${d.coldChain ? '❄️ *Cold Chain:* Yes' : ''}
+
+📊 *QUANTITIES*
+• Expected: ${d.qtyExpected}
+• Received: ${d.qtyReceived}
+• Status: ${statusEmoji[d.status] || d.status}
+
+${d.notes ? `📝 *Notes:* ${d.notes}` : ''}
+
+👤 *Receiving Officer:* ${d.officerName}
+📱 *Phone:* ${d.officerPhone || 'N/A'}
+━━━━━━━━━━━━━━━━━━━━━━
+Submitted: ${new Date(d.submittedAt).toLocaleString()}`;
+        }
+
+        // Send via WhatsApp
+        function sendViaWhatsApp() {
+            const message = generateMessage();
+            // Encode the message for URL
+            const encodedMessage = encodeURIComponent(message);
+            // Open WhatsApp with the message (user selects the recipient)
+            window.open(`https://wa.me/?text=${encodedMessage}`, '_blank');
+        }
+
+        // Send via Email
+        function sendViaEmail() {
+            const d = lastSubmittedData;
+            const subject = `Commodity Receiving Report - ${d.refNumber} - ${d.supplier}`;
+            const body = generateMessage();
+            // Open email client
+            window.location.href = `mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+        }
+
+        // Copy to Clipboard
+        async function copyToClipboard() {
+            const message = generateMessage();
+            const feedback = document.getElementById('copy-feedback');
+
+            try {
+                await navigator.clipboard.writeText(message);
+                feedback.innerHTML = '<span class="copy-success">✅ Copied! You can now paste it in any app.</span>';
+                setTimeout(() => {
+                    feedback.innerHTML = '';
+                }, 3000);
+            } catch (err) {
+                // Fallback for older browsers
+                const textarea = document.createElement('textarea');
+                textarea.value = message;
+                document.body.appendChild(textarea);
+                textarea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textarea);
+                feedback.innerHTML = '<span class="copy-success">✅ Copied!</span>';
+                setTimeout(() => {
+                    feedback.innerHTML = '';
+                }, 3000);
+            }
+        }
+
+        // Initialize
+        setDefaultDateTime();
+    </script>
+</body>
+
+</html>
